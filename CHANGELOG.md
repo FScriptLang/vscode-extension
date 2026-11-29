@@ -6,6 +6,12 @@ All notable changes to FScript are documented in this file.
 
 ## [0.96]
 
+### [v0.96.1]
+
+- Require FScript 0.96.1 language servers with complete generic union hover signatures.
+
+**Full Changelog**: https://github.com/FScriptLang/vscode-extension/compare/v0.96.0...v0.96.1
+
 ### [v0.96.0]
 
 - Acquire FScript 0.96 language servers for export metadata completion, hover, and navigation.
