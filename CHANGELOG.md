@@ -4,6 +4,8 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Link agent development guidance to the organization Playbook.
+
 ## [0.96]
 
 ### [v0.96.2]

@@ -1,5 +1,11 @@
 # Contributor instructions
 
+At task start, read the [FScriptLang Playbook](https://github.com/FScriptLang/Playbook/blob/main/AGENTS.md)
+for organization ownership, dependencies, change impact, and release prerequisites.
+Use the sibling `../Playbook/AGENTS.md` checkout when available, or the linked
+GitHub source otherwise. This file remains the authority for this repository's
+implementation and validation procedures.
+
 - This repository owns the `MagnusOpera.fscript` VS Code extension. Preserve
   its marketplace identity and Magnus Opera branding.
 - Run `npm test`, `npm run prepare:server`, `npm run package`, and the VSIX
