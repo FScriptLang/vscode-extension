@@ -2,7 +2,7 @@
   "name": "fscript",
   "displayName": "FScript",
   "description": "FScript, an ML-family scripting language: code completion, type checking, debugging, and tests.",
-  "version": "0.96.1",
+  "version": "0.96.2",
   "fscriptReleaseChannel": "stable",
   "publisher": "MagnusOpera",
   "icon": "assets/FScriptIcon.png",

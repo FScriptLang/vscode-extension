@@ -4,9 +4,13 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+## [0.96]
+
+### [v0.96.2]
+
 - Acquire independently released language servers from FScriptLang/LanguageServer with a minimum version and no upper bound.
 
-## [0.96]
+**Full Changelog**: https://github.com/FScriptLang/vscode-extension/compare/v0.96.1...v0.96.2
 
 ### [v0.96.1]
 
