@@ -4,6 +4,8 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Acquire independently released language servers from FScriptLang/LanguageServer with a minimum version and no upper bound.
+
 ## [0.96]
 
 ### [v0.96.1]

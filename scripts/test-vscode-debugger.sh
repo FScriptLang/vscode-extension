@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$(pwd)
 source_repo="${FSCRIPT_SOURCE:-$repo/.build/fscript}"
+lsp_repo="${FSCRIPT_LSP_SOURCE:-$repo/../LanguageServer}"
 if [[ -n "${VSCODE_EXECUTABLE:-}" ]]; then
   vscode_executable="$VSCODE_EXECUTABLE"
 elif [[ -x '/Applications/Visual Studio Code.app/Contents/MacOS/Code' ]]; then
@@ -24,11 +25,11 @@ let calculate value =
     answer * 2
 calculate 41
 SCRIPT
-python3 - "$fixture/workspace/.vscode/settings.json" "$source_repo/src/FScript/bin/Release/net11.0/fscript.dll" <<'PYSETTINGS'
+python3 - "$fixture/workspace/.vscode/settings.json" "$source_repo/src/FScript/bin/Release/net11.0/fscript.dll" "$lsp_repo/src/FScript.LanguageServer/bin/Release/net11.0/FScript.LanguageServer.dll" <<'PYSETTINGS'
 import json,os,pathlib,sys
 settings = {
     'fscript.lsp.enabled': True,
-    'fscript.server.path': str(pathlib.Path(sys.argv[2]).parents[5] / 'src/FScript.LanguageServer/bin/Release/net11.0/FScript.LanguageServer.dll'),
+    'fscript.server.path': sys.argv[3],
     'fscript.cli.path': sys.argv[2],
     'terminal.integrated.enablePersistentSessions': False
 }

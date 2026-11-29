@@ -57,11 +57,11 @@ function getDocumentSelector() {
   ];
 }
 
-async function resolveDotnetCommand(context) {
+async function resolveDotnetCommand(context, runtimeVersion = require('./language-server.json').runtime) {
   const requestingExtensionId = `${context.extension.packageJSON.publisher}.${context.extension.packageJSON.name}`;
   try {
     const runtime = await vscode.commands.executeCommand('dotnet.acquire', {
-      version: require('./language-server.json').runtime,
+      version: runtimeVersion,
       requestingExtensionId
     });
     if (runtime && runtime.dotnetPath) {
@@ -84,6 +84,7 @@ function managedServer(context) {
 async function createServerOptions(context, config, folder) {
   const { TransportKind } = require('vscode-languageclient/node');
   let serverPath;
+  let runtimeVersion;
   if (config.serverPath) {
     serverPath = path.isAbsolute(config.serverPath)
       ? config.serverPath
@@ -93,9 +94,10 @@ async function createServerOptions(context, config, folder) {
     managedServerUsed = true;
     const server = await managedServer(context).resolve();
     serverPath = server.dll;
-    outputChannel?.info(`Using FScript language server ${server.version}: ${serverPath}`);
+    runtimeVersion = server.runtime;
+    outputChannel?.info(`Using FScript language server ${server.version} with FScript ${server.fscriptVersion}: ${serverPath}`);
   }
-  const runtimeDotnetCommand = await resolveDotnetCommand(context);
+  const runtimeDotnetCommand = await resolveDotnetCommand(context, runtimeVersion);
   const executable = { command: runtimeDotnetCommand, args: [serverPath], transport: TransportKind.stdio };
   return { run: executable, debug: executable };
 }

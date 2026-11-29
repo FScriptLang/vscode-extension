@@ -6,7 +6,7 @@ const { test } = require('node:test');
 
 const extensionPath = path.resolve(__dirname, '..');
 
-function loadExtension({ initialize = async () => {}, enabled = true, folders, candidates = [], trusted = true, settings = {}, development = false, debugCli = false, cliPaths = {}, documents = [], environmentInfo, acquireServer = async () => {}, serverPath = '' } = {}) {
+function loadExtension({ initialize = async () => {}, enabled = true, folders, candidates = [], trusted = true, settings = {}, development = false, debugCli = false, cliPaths = {}, documents = [], environmentInfo, acquireServer = async () => {}, serverRuntime = '11.0', serverPath = '' } = {}) {
   const disposable = () => ({ dispose() {} });
   const errors = [];
   const clients = [];
@@ -121,7 +121,7 @@ function loadExtension({ initialize = async () => {}, enabled = true, folders, c
     require(id) {
       if (id === './server-updates') return { createServerController() {
         let pending;
-        return { resolve: () => pending ||= (async () => { serverCalls.push('resolve'); await acquireServer(); return {dll: '/cache/language-servers/0.95.5/FScript.LanguageServer.dll', version: '0.95.5'}; })(),
+        return { resolve: () => pending ||= (async () => { serverCalls.push('resolve'); await acquireServer(); return {dll: '/cache/language-servers/0.95.5/FScript.LanguageServer.dll', version: '0.95.5', runtime: serverRuntime, fscriptVersion: '0.96.1'}; })(),
           dispose() {}, async check() { serverCalls.push('check'); } };
       } };
       if (id === './language-server.json') return require(path.join(extensionPath, 'language-server.json'));
@@ -188,8 +188,8 @@ test('activation uses a logging channel and registers only disposables', async (
 });
 
 test('activation acquires the runtime targeted by the downloaded language server', async () => {
-  const {runtime: version} = require('../language-server.json');
-  const harness = loadExtension();
+  const version = '12.0';
+  const harness = loadExtension({serverRuntime: version});
   const dotnetPath = '/acquired/dotnet';
   const requests = [];
   harness.vscode.commands.executeCommand = async (command, options) => {

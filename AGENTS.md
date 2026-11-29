@@ -5,13 +5,14 @@
 - Run `npm test`, `npm run prepare:server`, `npm run package`, and the VSIX
   inspection command documented in CONTRIBUTING.md before submitting changes.
 - Add regression tests for client, grammar, packaging, and publishing changes.
-- Declare the supported released server version range and runtime in
+- Declare the minimum released LSP version (no upper bound) and default runtime in
   `language-server.json`; acquire verified GitHub Release assets at runtime.
-- Keep Language/Runtime assembly versions aligned with the selected language
-  release. Never relabel newer server source with an older release version.
+- Keep Language/Runtime assembly versions aligned with the LSP's selected language
+  packages; server and language versions are independent.
 - Do not bundle server binaries or build FScript source while packaging a VSIX.
-- Keep language-server, language, runtime, and CLI/DAP implementations in
-  FScriptLang/FScript. Do not maintain duplicate implementations here.
+- Keep server implementation, tests, and releases in FScriptLang/LanguageServer;
+  language, runtime, and CLI/DAP implementations belong to FScriptLang/FScript.
+  Do not maintain duplicate implementations here.
 - Keep Unreleased at the top of CHANGELOG. New extension releases require a
   `### [vX.Y.Z]` section and matching package version before tagging.
 - Keep `.github/workflows/release.yml` as the Marketplace Trusted Publishing
@@ -29,11 +30,11 @@
 - Keep client and grammar changes, their tests, documentation, and release notes
   here. A TextMate-only fix does not require a FScript commit or language
   release. Coordinate an FScript change only if the language, runtime, CLI,
-  debug adapter, or language server also needs a change.
-- Before pushing, fetch and verify the intended commits in both repositories.
+  or debug adapter also needs a change; server changes belong to LanguageServer.
+- Before pushing, fetch and verify the intended commits in all affected repositories.
   Open a PR only when asked. Extension-only releases can advance independently.
-- For a coordinated release, publish FScript's server assets first, then update
-  the supported range/runtime in `language-server.json` as necessary. Complete
+- For a coordinated release, publish language packages before LSP releases that adopt them.
+  Publish LanguageServer assets before raising `minimumVersion` in `language-server.json`. Complete
   local tests, acquisition configuration, packaging, VSIX inspection, and a real
   editor smoke test against the intended server before pushing an extension tag.
 - Confirm the tag workflow publishes the VSIX to GitHub, VS Code Marketplace,

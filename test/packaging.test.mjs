@@ -19,8 +19,9 @@ test('extension releases preserve the publisher and require their own tag, versi
 
 test('packaging validates acquisition without a server checkout, binaries, or network access', async () => {
   const config = readServerConfig();
-  assert.equal(config.repository, 'FScriptLang/FScript');
-  assert.equal(config.supportedVersions, '>=0.96.1 <0.97.0');
+  assert.equal(config.repository, 'FScriptLang/LanguageServer');
+  assert.equal(config.minimumVersion, '0.1.0');
+  assert.equal(config.supportedVersions, undefined);
   assert.deepEqual(await prepareServer(), config);
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(manifest.contributes.configuration.properties['fscript.server.version'].scope, 'machine');

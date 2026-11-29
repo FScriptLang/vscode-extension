@@ -7,10 +7,10 @@ const {test} = require('node:test');
 const AdmZip = require('adm-zip');
 const {ServerManager, validateConfig, download} = require('../server-manager');
 const {createServerController} = require('../server-updates');
-const config = {repository: 'FScriptLang/FScript', supportedVersions: '>=0.95.4 <0.96.0', runtime: '11.0'};
+const config = {repository: 'FScriptLang/LanguageServer', minimumVersion: '0.95.4', runtime: '11.0'};
 const files = ['FScript.LanguageServer.dll', 'FScript.Language.dll', 'FScript.Runtime.dll',
   'FScript.CSharpInterop.dll', 'FScript.Extensibility.dll', 'FScript.LanguageServer.deps.json'];
-const metadata = version => ({schemaVersion: 1, version, runtime: '11.0', revision: 'a'.repeat(40)});
+const metadata = version => ({schemaVersion: 2, repository: config.repository, version, fscriptVersion: '0.96.1', runtime: '11.0', revision: 'a'.repeat(40)});
 function archive(version, change = () => {}) {
   const zip = new AdmZip();
   for (const file of files) zip.addFile(file, Buffer.from('fixture'));
@@ -41,7 +41,7 @@ async function harness(t, options = {}) {
     if (!bytes) throw new Error(`404: ${url}`);
     return bytes;
   };
-  publish('0.95.4'); publish('0.95.5');
+  publish('0.95.4'); publish('0.95.5'); publish('0.96.0');
   const manager = new ServerManager({directory, config, request, ...options});
   return {manager, directory, requests, publish, payloads, setReleases(value) { available = value; }};
 }
@@ -50,6 +50,8 @@ test('first installation verifies the distribution and reuses the cache offline'
   const h = await harness(t);
   const server = await h.manager.resolve();
   assert.equal(server.version, '0.95.4');
+  assert.equal(server.fscriptVersion, '0.96.1');
+  assert.ok(h.requests.every(url => url.includes('/FScriptLang/LanguageServer/')));
   assert.equal(await fs.readFile(path.join(server.directory, 'cs/messages.resources.dll'), 'utf8'), 'nested resource');
   const offline = new ServerManager({directory: h.directory, config, request: async () => { throw new Error('offline'); }});
   assert.equal((await offline.resolve()).dll, server.dll);
@@ -57,11 +59,11 @@ test('first installation verifies the distribution and reuses the cache offline'
   assert.deepEqual((await fs.readdir(h.directory)), ['0.95.4']);
 });
 
-test('releases are filtered and sorted, and a newer incompatible release still allows a compatible upgrade', async t => {
+test('releases are filtered and sorted without an upper bound on compatible upgrades', async t => {
   const h = await harness(t, {releases: [release('0.95.5'), {...release('0.97.0'), prerelease: true},
     release('0.96.0'), {...release('0.99.0'), draft: true}, {tag_name:'v1.0.0', assets: []}, release('0.95.4')]});
   const current = await h.manager.install('0.95.4');
-  assert.deepEqual(await h.manager.checkForUpdates(current), {serverUpdate:'0.95.5', extensionUpdate:'0.96.0'});
+  assert.deepEqual(await h.manager.checkForUpdates(current), {serverUpdate:'0.96.0'});
   assert.equal((await h.manager.resolve()).version, '0.95.4', 'cached startup never silently downloads an update');
   await h.manager.install('0.95.5');
   assert.deepEqual((await h.manager.cached()).map(server => server.version), ['0.95.5', '0.95.4']);
@@ -74,8 +76,48 @@ test('exact pin can roll back offline and never proposes a server upgrade', asyn
   const current = await pinned.resolve();
   assert.equal(current.version, '0.95.4');
   assert.equal((await pinned.checkForUpdates(current)).serverUpdate, undefined);
-  assert.throws(() => new ServerManager({directory:h.directory, config, pinnedVersion:'0.96.0'}), /outside/);
-  assert.throws(() => validateConfig({...config, supportedVersions:'nonsense'}));
+  assert.throws(() => new ServerManager({directory:h.directory, config, pinnedVersion:'0.95.3'}), /below minimum/);
+  assert.throws(() => validateConfig({...config, minimumVersion:'nonsense'}));
+  assert.throws(() => validateConfig({...config, minimumVersion:'0.95.4\n'}));
+  assert.throws(() => validateConfig({...config, supportedVersions:'>=0.95.4 <0.96.0'}));
+  assert.throws(() => validateConfig({...config, repository:'FScriptLang/FScript'}));
+});
+
+test('later major server versions and runtimes require no extension version ceiling', async t => {
+  const h = await harness(t, {releases:[release('25.0.0')]});
+  const server = {...metadata('25.0.0'), runtime:'12.0'};
+  h.publish('25.0.0', archive('25.0.0', zip => {
+    zip.addFile('server.json', Buffer.from(JSON.stringify(server)));
+    zip.addFile('FScript.LanguageServer.runtimeconfig.json', Buffer.from(JSON.stringify({runtimeOptions:{tfm:'net12.0'}})));
+  }), {runtime:'12.0'});
+  const installed = await h.manager.resolve();
+  assert.equal(installed.version, '25.0.0');
+  assert.equal(installed.runtime, '12.0');
+});
+
+test('embedded engine version and repository must match the verified release manifest', async t => {
+  const h = await harness(t);
+  h.publish('0.95.4', archive('0.95.4'), {fscriptVersion:'0.97.0'});
+  await assert.rejects(h.manager.install('0.95.4'), /fscriptVersion metadata mismatch/);
+  h.publish('0.95.4', archive('0.95.4'), {repository:'FScriptLang/FScript'});
+  await assert.rejects(h.manager.install('0.95.4'), /incompatible/);
+});
+
+test('managed startup cannot reuse legacy servers from the FScript repository cache', async t => {
+  const h = await harness(t);
+  await h.manager.install('0.95.4');
+  const legacy = path.join(h.directory, 'language-servers');
+  await fs.mkdir(legacy);
+  await fs.rename(path.join(h.directory, '0.95.4'), path.join(legacy, '0.95.4'));
+  const original = global.fetch;
+  t.after(() => { global.fetch = original; });
+  global.fetch = async () => { throw new Error('new repository is offline'); };
+  const controller = createServerController({
+    vscode:{workspace:{getConfiguration:() => ({get:() => ''})}},
+    context:{globalStorageUri:{fsPath:h.directory}, subscriptions:[]}, config
+  });
+  await assert.rejects(controller.resolve(), /new repository is offline/);
+  controller.dispose();
 });
 
 test('a pin can install an older release directly without release discovery', async t => {
@@ -95,7 +137,7 @@ test('checksum failures preserve the old server and never expose partial install
 
 test('rejects incompatible metadata, unsafe archives, and incomplete distributions', async t => {
   const h = await harness(t);
-  h.publish('0.95.4', archive('0.95.4'), {runtime:'12.0'});
+  h.publish('0.95.4', archive('0.95.4'), {schemaVersion:1});
   await assert.rejects(h.manager.install('0.95.4'), /incompatible/);
   h.publish('0.95.4', archive('0.95.4', zip => zip.deleteFile('FScript.Runtime.dll')));
   await assert.rejects(h.manager.install('0.95.4'), /ENOENT/);
@@ -136,7 +178,7 @@ test('concurrent installation requests share a complete atomic installation', as
 });
 
 test('first install fails clearly without a compatible published asset', async t => {
-  const h = await harness(t, {releases:[release('0.96.0')]});
+  const h = await harness(t, {releases:[release('0.95.3')]});
   await assert.rejects(h.manager.resolve(), /No published language server/);
 });
 
@@ -167,12 +209,6 @@ test('update check offers installation only with user acceptance and reloads onl
   const accepted = controllerHarness({update:{serverUpdate:'0.95.5'}, choices:['Update Language Server','Reload Window']});
   await accepted.controller.check();
   assert.deepEqual(accepted.calls, ['resolve', ['install','0.95.5'], ['workbench.action.reloadWindow']]);
-});
-
-test('incompatible latest release offers extension update without installing a server', async () => {
-  const h = controllerHarness({update:{extensionUpdate:'0.96.0'}, choices:['Update Extension']});
-  await h.controller.check();
-  assert.deepEqual(h.calls, ['resolve', ['workbench.extensions.action.showExtensionsWithIds', ['MagnusOpera.fscript']]]);
 });
 
 test('offline background checks only log; explicit checks explain failures', async () => {

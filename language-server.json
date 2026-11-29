@@ -1,5 +1,5 @@
 {
-  "repository": "FScriptLang/FScript",
-  "supportedVersions": ">=0.96.1 <0.97.0",
+  "repository": "FScriptLang/LanguageServer",
+  "minimumVersion": "0.1.0",
   "runtime": "11.0"
 }

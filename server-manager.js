@@ -8,9 +8,11 @@ const REQUIRED = ['FScript.LanguageServer.dll', 'FScript.Language.dll', 'FScript
   'FScript.CSharpInterop.dll', 'FScript.Extensibility.dll', 'FScript.LanguageServer.deps.json',
   'FScript.LanguageServer.runtimeconfig.json'];
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const isVersion = value => typeof value === 'string' && VERSION.test(value) && semver.valid(value) === value;
 
 function validateConfig(config) {
-  if (config.repository !== 'FScriptLang/FScript' || !semver.validRange(config.supportedVersions)
+  if (config.repository !== 'FScriptLang/LanguageServer' || !isVersion(config.minimumVersion)
+    || Object.hasOwn(config, 'supportedVersions')
     || !/^\d+\.\d+$/.test(config.runtime)) throw new Error('Invalid language-server compatibility configuration.');
   return config;
 }
@@ -41,12 +43,12 @@ class ServerManager {
     this.pinnedVersion = pinnedVersion;
     this.request = request;
     this.installing = new Map();
-    if (pinnedVersion && (!VERSION.test(pinnedVersion) || !this.supports(pinnedVersion))) {
-      throw new Error(`Pinned language server ${pinnedVersion} is outside ${config.supportedVersions}.`);
+    if (pinnedVersion && !this.supports(pinnedVersion)) {
+      throw new Error(`Pinned language server ${pinnedVersion} is below minimum ${config.minimumVersion}.`);
     }
   }
 
-  supports(version) { return VERSION.test(version) && semver.satisfies(version, this.config.supportedVersions); }
+  supports(version) { return isVersion(version) && semver.gte(version, this.config.minimumVersion); }
   assetUrl(version, name) { return `https://github.com/${this.config.repository}/releases/download/v${version}/${name}`; }
   async json(url) { return JSON.parse((await this.request(url)).toString('utf8')); }
 
@@ -59,7 +61,7 @@ class ServerManager {
         if (!Array.isArray(releases)) throw new Error('Invalid GitHub release response.');
         for (const release of releases) {
           const version = release.tag_name?.slice(1);
-          if (release.draft || release.prerelease || release.tag_name !== `v${version}` || !VERSION.test(version || '')) continue;
+          if (release.draft || release.prerelease || release.tag_name !== `v${version}` || !isVersion(version)) continue;
           if (release.assets?.some(asset => asset.name === `fscript-lsp-${version}.json`)
             && release.assets.some(asset => asset.name === `fscript-lsp-${version}-dotnet.zip`)) versions.push(version);
         }
@@ -71,8 +73,9 @@ class ServerManager {
   }
 
   validateMetadata(metadata, version) {
-    if (metadata.schemaVersion !== 1 || metadata.version !== version || !this.supports(version)
-      || metadata.runtime !== this.config.runtime || !/^[a-f0-9]{40}$/.test(metadata.revision)) {
+    if (metadata.schemaVersion !== 2 || metadata.repository !== this.config.repository
+      || metadata.version !== version || !this.supports(version) || !isVersion(metadata.fscriptVersion)
+      || !/^\d+\.\d+$/.test(metadata.runtime || '') || !/^[a-f0-9]{40}$/.test(metadata.revision)) {
       throw new Error(`Language-server ${version} metadata is incompatible with this extension.`);
     }
   }
@@ -108,16 +111,14 @@ class ServerManager {
     const existing = this.pinnedVersion ? cached.find(server => server.version === this.pinnedVersion) : cached[0];
     if (existing) return existing;
     const version = this.pinnedVersion || (await this.releases()).find(version => this.supports(version));
-    if (!version) throw new Error(`No published language server supports ${this.config.supportedVersions}. Update the extension or configure fscript.server.path.`);
+    if (!version) throw new Error(`No published language server meets minimum ${this.config.minimumVersion}. Configure fscript.server.path for a local server.`);
     return this.install(version);
   }
 
   async checkForUpdates(current) {
     const releases = await this.releases();
-    const latest = releases[0];
     const compatible = releases.find(version => this.supports(version));
     return {
-      extensionUpdate: latest && !this.supports(latest) && semver.gt(latest, current.version) ? latest : undefined,
       serverUpdate: !this.pinnedVersion && compatible && semver.gt(compatible, current.version) ? compatible : undefined
     };
   }
@@ -165,7 +166,9 @@ class ServerManager {
         }
       }
       const metadata = await this.readDirectory(version, staging);
-      if (metadata.revision !== manifest.revision) throw new Error('Server source revision mismatch.');
+      for (const field of ['schemaVersion', 'repository', 'version', 'fscriptVersion', 'revision', 'runtime']) {
+        if (metadata[field] !== manifest[field]) throw new Error(`Server ${field} metadata mismatch.`);
+      }
       const destination = path.join(this.directory, version);
       // A corrupt prior installation is never selected; healthy prior versions stay available for rollback.
       try { await fs.rename(staging, destination); }

@@ -5,7 +5,7 @@
 Stable and Next share the `MagnusOpera.fscript` identity. Once both channels are
 published, VS Code supplies **Switch to Pre-Release Version** and **Switch to
 Release Version** in the extension details view. Each channel acquires a released language
-server within the version range declared by that extension.
+server meeting the minimum version declared by that extension, with no upper bound.
 The user does not need a separate extension or a server-path setting. An explicit
 `fscript.server.path` overrides managed server acquisition as before.
 
@@ -21,12 +21,14 @@ values fail release validation and packaging. The manifest version remains a
 canonical numeric `X.Y.Z`, with an immutable `vX.Y.Z` extension tag and matching
 changelog section for both channels.
 
-`language-server.json` declares the supported server version range and runtime.
-Both channels currently acquire stable canonical FScript GitHub Releases;
-Next is an extension preview channel, not an unpublished server source build.
-To try unpublished language changes, use `fscript.server.path`. For a breaking
-server change, publish its FScript assets first and then an extension with the
-new range. Extension versions remain independent of language versions.
+`language-server.json` declares the minimum LSP version and a default .NET runtime
+for custom local paths. Both channels acquire stable canonical releases from
+FScriptLang/LanguageServer; the selected release declares its actual required
+runtime. Next is an extension preview channel, not an unpublished server build.
+To try unpublished server changes, use `fscript.server.path`. Language packages
+are published by FScript, LSP releases by LanguageServer, and client releases by
+this repository. Publish server assets before increasing the extension minimum.
+Extension, LSP, and language versions are independent.
 
 `npm run package` reads the committed channel and passes `--pre-release` to vsce
 for Next. Direct channel overrides are rejected. VSIX inspection checks that

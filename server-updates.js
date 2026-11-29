@@ -3,7 +3,7 @@ const { ServerManager } = require('./server-manager');
 
 function createServerController({ vscode, context, config, log = () => {}, manager }) {
   const pinnedVersion = (vscode.workspace.getConfiguration('fscript').get('server.version', '') || '').trim();
-  manager ||= new ServerManager({directory: path.join(context.globalStorageUri.fsPath, 'language-servers'), config, pinnedVersion});
+  manager ||= new ServerManager({directory: path.join(context.globalStorageUri.fsPath, 'language-servers', config.repository), config, pinnedVersion});
   let resolving;
   let checking;
   let disposed = false;
@@ -20,13 +20,6 @@ function createServerController({ vscode, context, config, log = () => {}, manag
         if (manual) manager.releaseQuery = undefined;
         const update = await manager.checkForUpdates(current);
         if (disposed) return;
-        if (update.extensionUpdate) {
-          const action = await vscode.window.showInformationMessage(
-            `FScript language server ${update.extensionUpdate} is available and requires a newer extension.`, 'Update Extension');
-          if (action === 'Update Extension' && !disposed) {
-            await vscode.commands.executeCommand('workbench.extensions.action.showExtensionsWithIds', ['MagnusOpera.fscript']);
-          }
-        }
         if (update.serverUpdate && !disposed) {
           const action = await vscode.window.showInformationMessage(
             `FScript language server ${update.serverUpdate} is available (installed: ${current.version}).`, 'Update Language Server');
@@ -37,7 +30,7 @@ function createServerController({ vscode, context, config, log = () => {}, manag
             const restart = await vscode.window.showInformationMessage('FScript language server updated. Reload the window to use it.', 'Reload Window');
             if (restart === 'Reload Window' && !disposed) await vscode.commands.executeCommand('workbench.action.reloadWindow');
           }
-        } else if (manual && !update.extensionUpdate && !disposed) {
+        } else if (manual && !disposed) {
           await vscode.window.showInformationMessage(pinnedVersion
             ? `FScript language server is pinned to ${pinnedVersion}. Clear fscript.server.version to receive server upgrades.`
             : 'FScript language server is up to date.');

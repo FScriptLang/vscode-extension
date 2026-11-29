@@ -26,7 +26,7 @@ let values = [1; 2; 3] |> List.map double
 ## Get started
 
 Install the extension in VS Code 1.91 or later and open a `.fss` file. The language
-server is downloaded from FScript GitHub Releases on first use, and its required
+server is downloaded from [FScriptLang/LanguageServer](https://github.com/FScriptLang/LanguageServer/releases) on first use, and its required
 .NET runtime is acquired automatically. Cached installations work offline.
 
 To run, debug, or test scripts, also install the
@@ -69,16 +69,16 @@ for examples and advanced options. For startup problems, run
 
 On startup the extension checks for newer language servers in the background.
 Accept **Update Language Server** to install one, then reload when convenient.
-If the latest server needs a newer extension, it offers **Update Extension**.
 Use **FScript: Check for Language Server Updates** to check manually. Previous
 servers stay cached: set `fscript.server.version` to a supported older version
-to roll back. Updates never change your CLI installation.
+to roll back. Extension, LSP, and FScript have independent versions. Each LSP
+includes its own tested Language/Runtime libraries. Updates never change your CLI installation.
 
 ## Stable and Next
 
 Stable is the default. When a Next pre-release is available, choose **Switch to
 Pre-Release Version** on the extension's details page to try the Next extension. Both channels acquire released
-language servers within their declared compatibility ranges. Choose **Switch to Release Version** to return to Stable.
+language servers meeting their declared minimum versions, without an upper bound. Choose **Switch to Release Version** to return to Stable.
 The CLI is installed separately; use a compatible version when running Next code.
 
 [Report an issue](https://github.com/FScriptLang/vscode-extension/issues) ·

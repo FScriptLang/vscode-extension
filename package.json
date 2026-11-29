@@ -162,7 +162,7 @@
           "type": "string",
           "default": "",
           "order": 4,
-          "description": "Optional path to a custom FScript.LanguageServer.dll. Empty downloads a supported server from FScript GitHub Releases. Relative paths resolve from the workspace folder, or extension directory for standalone files.",
+          "description": "Optional path to a custom FScript.LanguageServer.dll. Empty downloads a server meeting the extension minimum from FScriptLang/LanguageServer GitHub Releases. Relative paths resolve from the workspace folder, or extension directory for standalone files.",
           "scope": "resource"
         },
         "fscript.server.logLevel": {
@@ -200,7 +200,7 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Pin a supported language server version (X.Y.Z). Empty uses the newest installed supported server and offers updates. Previous installations remain cached for rollback. Does not select or update the CLI."
+          "description": "Pin a language server version (X.Y.Z) meeting the extension minimum. Empty uses the newest installed supported server and offers updates. Previous installations remain cached for rollback. Does not select or update the CLI."
         }
       }
     },
