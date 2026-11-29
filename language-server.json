@@ -1,5 +1,5 @@
 {
   "repository": "FScriptLang/FScript",
-  "supportedVersions": ">=0.95.5 <0.96.0",
+  "supportedVersions": ">=0.96.0 <0.97.0",
   "runtime": "11.0"
 }

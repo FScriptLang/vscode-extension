@@ -13,7 +13,7 @@ test("TextMate highlights typeof and nameof as keywords", () => {
   const keywordPatterns = grammar.repository.keywords.patterns
     .filter(pattern => pattern.name === prefix.name);
   const keywords = new RegExp(keywordPatterns.map(pattern => pattern.match).join("|"), "gu");
-  const source = "export let text = nameof value\nlet kind = typeof int";
+  const source = "[<export>] let text = nameof value\nlet kind = typeof int";
 
   assert.ok(grammar.patterns.some(pattern => pattern.include === "#keywords"));
   assert.deepEqual(source.match(keywords), ["let", "nameof", "let", "typeof"]);
@@ -55,8 +55,8 @@ test("TextMate highlights generic parameters, applications and postfix task type
   assert.deepEqual("int task".match(new RegExp(builtIn.match, "g")), ["int", "task"]);
 });
 
-test("TextMate classifies the contextual export prefix for values, functions and recursive groups", () => {
-  for (const source of ["export let value = 42", "export let run x = x", "export let rec run x = run x", "  export\tlet export = 42"]) {
+test("TextMate classifies the export attribute for values, functions and recursive groups", () => {
+  for (const source of ["[<export>] let value = 42", "[<export>] let run x = x", "[<export>] let rec run x = run x", "[<export([Dispatch; Cache Never])>]\nlet run x = x", "  [<export([Default])>]\nlet export = 42"]) {
     const match = new RegExp(prefix.match).exec(source);
     assert.ok(match, source);
     assert.equal(match[0], "export");
@@ -67,7 +67,7 @@ test("TextMate preserves export binding, parameter, field and expression identif
   for (const source of ["let export = 42", "let id export = export", "export", "record.export", "let exporting = 1", "export\nlet value = 42"]) {
     assert.equal(new RegExp(prefix.match).test(source), false, source);
   }
-  const match = new RegExp(binding.match).exec("export let export = 42");
+  const match = new RegExp(binding.match).exec("[<export>] let export = 42");
   assert.equal(match[3], "export");
   assert.equal(binding.captures[3].name, "entity.name.function.fscript");
   assert.equal(grammar.repository.attributes, undefined);

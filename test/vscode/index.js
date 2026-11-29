@@ -45,6 +45,15 @@ exports.run = async function run() {
     }
     throw new Error(`Timed out: ${label}; state: ${JSON.stringify({language:typedDocument.languageId,closed:typedDocument.isClosed,uri:typedUri.toString(),folder:folder.uri.toString(),candidates:(await vscode.workspace.findFiles('**/fscript.toml')).map(u=>u.toString()),enabled:vscode.workspace.getConfiguration('fscript',folder.uri).get('lsp.enabled'),server:vscode.workspace.getConfiguration('fscript',folder.uri).get('server.path'),diagnostics:vscode.languages.getDiagnostics().map(([u,d])=>[u.toString(),d])})}`);
   }
+  const metadataUri = vscode.Uri.joinPath(folder.uri,'metadata.fss');
+  fs.writeFileSync(metadataUri.fsPath,'type Flag = Enabled\n[<export([Flag.Enabled])>]\nlet run context = context\n');
+  const metadataDocument = await vscode.workspace.openTextDocument(metadataUri);
+  await vscode.window.showTextDocument(metadataDocument,{preview:false});
+  await until(async () => {
+    const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', metadataDocument.uri, new vscode.Position(1,17));
+    return (hovers || []).some(hover => hover.contents.some(content => (typeof content === 'string' ? content : content.value || '').includes('Flag')));
+  }, 'released language server understands export metadata');
+  assert.equal(vscode.languages.getDiagnostics(metadataDocument.uri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length,0);
   const hoverHasInt = async () => {
     const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', typedUri, new vscode.Position(1,19));
     return (hovers || []).some(hover => hover.contents.some(content => (typeof content === 'string' ? content : content.value || '').includes('int')));
@@ -106,7 +115,7 @@ exports.run = async function run() {
 
   const testUri = vscode.Uri.joinPath(folder.uri, 'math_test.fss');
   const mathUri = vscode.Uri.joinPath(folder.uri, 'math.fss');
-  fs.writeFileSync(mathUri.fsPath, 'export let double input =\n    input * 2\n');
+  fs.writeFileSync(mathUri.fsPath, '[<export>] let double input =\n    input * 2\n');
   fs.writeFileSync(testUri.fsPath, `import "math.fss" as Math
 let rows =
     [ ("selected", 7)

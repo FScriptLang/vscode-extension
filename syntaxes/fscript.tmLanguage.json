@@ -116,7 +116,7 @@
       "patterns": [
         {
           "name": "keyword.control.fscript",
-          "match": "\\bexport\\b(?=[ \\t]+let\\b)"
+          "match": "(?<=\\[<)export\\b"
         },
         {
           "name": "meta.let.binding.fscript",

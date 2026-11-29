@@ -4,6 +4,15 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+## [0.96]
+
+### [v0.96.0]
+
+- Acquire FScript 0.96 language servers for export metadata completion, hover, and navigation.
+- Highlight export attributes and their static metadata while preserving ordinary identifiers named export.
+
+**Full Changelog**: https://github.com/FScriptLang/vscode-extension/compare/v0.95.5...v0.96.0
+
 ## [0.95]
 
 ### [v0.95.5]
