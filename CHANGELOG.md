@@ -4,6 +4,8 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Highlight the constructor and payload name in single-case union parameters.
+
 ## [0.97]
 
 ### [v0.97.0]

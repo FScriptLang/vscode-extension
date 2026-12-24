@@ -84,3 +84,18 @@ test("TextMate preserves export binding, parameter, field and expression identif
   assert.equal(grammar.repository.attributes, undefined);
   assert.equal(grammar.patterns.some(pattern => pattern.include === "#attributes"), false);
 });
+
+test("single-case parameter scopes stay inside function and lambda headers", () => {
+  const rule = declarations.find(p => p.name === "meta.union.parameters.fscript");
+  const header = new RegExp(rule.match, "u");
+  const payload = rule.captures[5].patterns[0];
+  const bindings = source => [...(header.exec(source)?.[5] ?? "").matchAll(new RegExp(payload.match, "gu"))]
+    .map(m => m.slice(1));
+  assert.deepEqual(bindings("let double (Distance x) = Distance (x * 2.0)"), [["Distance", "x"]]);
+  assert.deepEqual(bindings("let unwrap = fun (Distance x) -> x"), [["Distance", "x"]]);
+  assert.deepEqual(bindings("let rec add (D x) (D y) : D = D (x+y)"), [["D", "x"], ["D", "y"]]);
+  assert.deepEqual(bindings("let f (x: float) = consume (Distance x)"), []);
+  assert.deepEqual(bindings("match v with | (Distance x) -> x"), []);
+  assert.equal(payload.captures[1].name, "entity.name.type.variant.fscript");
+  assert.equal(payload.captures[2].name, "variable.parameter.fscript");
+});

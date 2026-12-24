@@ -121,6 +121,30 @@
           "match": "(?<=\\[<)export\\b"
         },
         {
+          "name": "meta.union.parameters.fscript",
+          "match": "\\b(?:(let|and)\\s+(?:(rec)\\s+)?([\\p{L}_][\\p{L}\\p{N}_']*)|(fun))((?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*\\s+\\(\\s*(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+([\\p{Ll}_][\\p{L}\\p{N}_']*)\\s*\\)(?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*)(?=\\s*(?:=|->|:|$))",
+          "captures": {
+            "1": { "name": "keyword.control.fscript" },
+            "2": { "name": "keyword.control.fscript" },
+            "3": { "name": "entity.name.function.fscript" },
+            "4": { "name": "keyword.control.fscript" },
+            "5": {
+              "patterns": [
+                {
+                  "match": "\\(\\s*(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+([\\p{Ll}_][\\p{L}\\p{N}_']*)\\s*\\)",
+                  "captures": {
+                    "1": { "name": "entity.name.type.variant.fscript" },
+                    "2": { "name": "variable.parameter.fscript" }
+                  }
+                },
+                { "include": "#types" },
+                { "include": "#variables" },
+                { "include": "#operators" }
+              ]
+            }
+          }
+        },
+        {
           "name": "meta.let.binding.fscript",
           "match": "\\b(let)\\s+(rec\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
