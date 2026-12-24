@@ -37,6 +37,17 @@ test('TextMate recognizes postfix map keys rather than generic map syntax', () =
   assert.equal(map.end, '\\]');
 });
 
+test("TextMate recognizes range type arguments without capturing comparisons", () => {
+  const application = typePatterns.find(pattern => pattern.name === "meta.type.arguments.fscript");
+  const opening = new RegExp(application.begin, "u");
+  for (const source of ["Int.tryConvert<0..15> n", "Int.convert< -128 .. 127 > n"]) {
+    assert.equal(opening.test(source), true, source);
+  }
+  assert.equal(opening.test("x<10 && y>3"), false);
+  assert.equal(opening.test("x<10>3"), false);
+  assert.ok(application.patterns.some(pattern => pattern.include === "#numbers"));
+});
+
 test("TextMate highlights generic parameters, applications and postfix task types", () => {
   const parameter = typePatterns.find(pattern => pattern.name === "entity.name.type.parameter.fscript");
   const parameters = new RegExp(parameter.match, "gu");

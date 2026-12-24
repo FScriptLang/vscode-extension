@@ -45,6 +45,14 @@ exports.run = async function run() {
     }
     throw new Error(`Timed out: ${label}; state: ${JSON.stringify({language:typedDocument.languageId,closed:typedDocument.isClosed,uri:typedUri.toString(),folder:folder.uri.toString(),candidates:(await vscode.workspace.findFiles('**/fscript.toml')).map(u=>u.toString()),enabled:vscode.workspace.getConfiguration('fscript',folder.uri).get('lsp.enabled'),server:vscode.workspace.getConfiguration('fscript',folder.uri).get('server.path'),diagnostics:vscode.languages.getDiagnostics().map(([u,d])=>[u.toString(),d])})}`);
   }
+  const rangeUri = vscode.Uri.joinPath(folder.uri,'bounded.fss');
+  fs.writeFileSync(rangeUri.fsPath,'type byte = 0..255\nlet offset: byte = 42\nlet brighter = offset + 1\nInt.tryConvert<0..15> brighter\n');
+  await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(rangeUri), {preview:false});
+  await until(async () => {
+    const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', rangeUri, new vscode.Position(2,6));
+    return (hovers || []).some(hover => hover.contents.some(content => (typeof content === 'string' ? content : content.value || '').includes('byte')));
+  }, 'bounded arithmetic preserves the named type in hover');
+  assert.equal(vscode.languages.getDiagnostics(rangeUri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length,0);
   const metadataUri = vscode.Uri.joinPath(folder.uri,'metadata.fss');
   fs.writeFileSync(metadataUri.fsPath,'type Flag = Enabled\n[<export([Flag.Enabled])>]\nlet run context = context\n');
   const metadataDocument = await vscode.workspace.openTextDocument(metadataUri);

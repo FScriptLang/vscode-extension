@@ -4,7 +4,15 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+## [0.97]
+
+### [v0.97.0]
+
+- Highlight inline integer ranges in generic calls such as `Int.tryConvert<0..15>`.
+- Require LanguageServer 0.2.0 or later for bounded integers and annotated value bindings.
 - Link agent development guidance to the organization Playbook.
+
+**Full Changelog**: https://github.com/FScriptLang/vscode-extension/compare/v0.96.2...v0.97.0
 
 ## [0.96]
 

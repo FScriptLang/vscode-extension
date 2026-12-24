@@ -29,6 +29,11 @@ Install the extension in VS Code 1.91 or later and open a `.fss` file. The langu
 server is downloaded from [FScriptLang/LanguageServer](https://github.com/FScriptLang/LanguageServer/releases) on first use, and its required
 .NET runtime is acquired automatically. Cached installations work offline.
 
+For bounded integers such as `type byte = 0..255` and annotated values such
+as `let offset: byte = 42`, use LanguageServer 0.2.0 or later and FScript
+CLI 0.98.0 or later. If you have configured a custom server path, update that
+installation separately.
+
 To run, debug, or test scripts, also install the
 [FScript CLI](https://fscript.magnusopera.io/manual/learn/editor-setup) and make
 `fscript` available on your PATH. Use a current CLI for debugger and Test Explorer
