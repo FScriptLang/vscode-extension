@@ -85,6 +85,20 @@ test("TextMate preserves export binding, parameter, field and expression identif
   assert.equal(grammar.patterns.some(pattern => pattern.include === "#attributes"), false);
 });
 
+test("integer highlighting respects separators, ranges and identifier boundaries", () => {
+  const tokens = text => grammar.repository.numbers.patterns.flatMap(({match}) =>
+    [...text.matchAll(new RegExp(match, "gu"))].map(m => m[0]));
+  assert.deepEqual(tokens("1_000_000 12_34_56 -$fF_Ff [$A..1_2]"), ["1_000_000", "12_34_56", "$fF_Ff", "$A", "1_2"]);
+  assert.deepEqual(tokens("1__000 1000_ $_FFFF $1G $f__f 1_0.0 1.0_0 name42 12abc _42 $"), []);
+  assert.deepEqual(tokens("2.5"), ["2.5"]);
+  const [string] = grammar.repository.strings.patterns;
+  assert.ok(new RegExp(string.begin).test('$"{1_0 + $FF}"'));
+  const interpolation = string.patterns.find(p => p.name === "meta.interpolation.fscript");
+  assert.ok(new RegExp(interpolation.begin).test("{"));
+  assert.deepEqual(interpolation.patterns, [{include: "$self"}]);
+  assert.deepEqual(tokens("{1_0 + $FF}"), ["1_0", "$FF"]);
+});
+
 test("single-case parameter scopes stay inside function and lambda headers", () => {
   const rule = declarations.find(p => p.name === "meta.union.parameters.fscript");
   const header = new RegExp(rule.match, "u");

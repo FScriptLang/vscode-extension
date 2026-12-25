@@ -53,6 +53,21 @@ exports.run = async function run() {
     return (hovers || []).some(hover => hover.contents.some(content => (typeof content === 'string' ? content : content.value || '').includes('byte')));
   }, 'bounded arithmetic preserves the named type in hover');
   assert.equal(vscode.languages.getDiagnostics(rangeUri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length,0);
+  const distanceUri = vscode.Uri.joinPath(folder.uri, 'distance.fss');
+  const distanceSource = 'type Distance = Distance of float\nlet double (Distance x) = Distance (x * 2.0)\nlet unwrap = fun (Distance y) -> y\nunwrap (double (Distance 3.0))\n';
+  fs.writeFileSync(distanceUri.fsPath, distanceSource);
+  await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(distanceUri), {preview:false});
+  for (const [line, name] of [[1, 'x'], [2, 'y']]) {
+    const text = distanceSource.split('\n')[line];
+    const position = new vscode.Position(line, text.lastIndexOf(name));
+    await until(async () => {
+      const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', distanceUri, position);
+      return (hovers || []).some(hover => hover.contents.some(content => (typeof content === 'string' ? content : content.value || '').includes('float')));
+    }, 'single-case union payload has type float');
+    const definitions = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', distanceUri, position);
+    assert.ok(definitions.some(location => location.range.start.isEqual(new vscode.Position(line, text.indexOf(name)))));
+  }
+  assert.equal(vscode.languages.getDiagnostics(distanceUri).filter(d => d.severity === vscode.DiagnosticSeverity.Error).length, 0);
   const metadataUri = vscode.Uri.joinPath(folder.uri,'metadata.fss');
   fs.writeFileSync(metadataUri.fsPath,'type Flag = Enabled\n[<export([Flag.Enabled])>]\nlet run context = context\n');
   const metadataDocument = await vscode.workspace.openTextDocument(metadataUri);

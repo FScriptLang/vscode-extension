@@ -5,6 +5,7 @@ All notable changes to FScript are documented in this file.
 ## [Unreleased]
 
 - Highlight the constructor and payload name in single-case union parameters.
+- Highlight hexadecimal and grouped integer literals, including inside interpolated strings.
 
 ## [0.97]
 

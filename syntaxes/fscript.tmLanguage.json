@@ -27,21 +27,24 @@
       "patterns": [
         {
           "name": "string.quoted.double.fscript",
+          "begin": "\\$\"",
+          "end": "\"",
+          "patterns": [
+            { "name": "constant.character.escape.fscript", "match": "\\\\.|\\{\\{|}}" },
+            {
+              "name": "meta.interpolation.fscript",
+              "begin": "\\{",
+              "end": "}",
+              "patterns": [{ "include": "$self" }]
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.fscript",
           "begin": "\"",
           "end": "\"",
           "patterns": [
-            {
-              "name": "constant.character.escape.fscript",
-              "match": "\\\\[\\\"nrt]"
-            },
-            {
-              "name": "meta.interpolation.fscript",
-              "begin": "\\\\{",
-              "end": "}",
-              "patterns": [
-                { "include": "$self" }
-              ]
-            }
+            { "name": "constant.character.escape.fscript", "match": "\\\\[\"nrt]" }
           ]
         }
       ]
@@ -50,11 +53,11 @@
       "patterns": [
         {
           "name": "constant.numeric.float.fscript",
-          "match": "\\b\\d+\\.\\d+\\b"
+          "match": "(?<![\\p{L}\\p{N}_'$])(?<![0-9_]\\.)[0-9]+\\.[0-9]+(?![\\p{L}\\p{N}_']|\\.[0-9])"
         },
         {
           "name": "constant.numeric.integer.fscript",
-          "match": "\\b\\d+\\b"
+          "match": "(?<![\\p{L}\\p{N}_'$])(?<![0-9_]\\.)(?:\\$[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|[0-9](?:_?[0-9])*)(?![\\p{L}\\p{N}_']|\\.[0-9])"
         }
       ]
     },
@@ -82,7 +85,7 @@
         },
         {
           "name": "meta.type.arguments.fscript",
-          "begin": "(?<=[\\p{L}\\p{N}_'])<(?=[ \\t]*(?:['\\p{L}_({]|-?\\d+[ \\t]*\\.\\.)[^=\\r\\n&]*?(?<!-)>)",
+          "begin": "(?<=[\\p{L}\\p{N}_'])<(?=[ \\t]*(?:['\\p{L}_({]|-?(?:\\$[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|[0-9](?:_?[0-9])*)[ \\t]*\\.\\.)[^=\\r\\n&]*?(?<!-)>)",
           "beginCaptures": { "0": { "name": "punctuation.definition.type.arguments.begin.fscript" } },
           "end": "(?<!-)>|$",
           "endCaptures": { "0": { "name": "punctuation.definition.type.arguments.end.fscript" } },
