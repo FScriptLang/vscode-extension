@@ -113,3 +113,23 @@ test("single-case parameter scopes stay inside function and lambda headers", () 
   assert.equal(payload.captures[1].name, "entity.name.type.variant.fscript");
   assert.equal(payload.captures[2].name, "variable.parameter.fscript");
 });
+
+test("private modifiers preserve binding, type and union payload scopes", () => {
+  const type = declarations.find(pattern => pattern.name === "meta.type.declaration.fscript");
+  const union = declarations.find(pattern => pattern.name === "meta.union.parameters.fscript");
+  for (const [rule, source, name] of [
+    [binding, "let private answer = 42", "answer"],
+    [binding, "let rec private count n = n", "count"],
+    [type, "type private Status = | Active", "Status"],
+    [type, "type rec private Node = { Next: Node option }", "Node"],
+    [union, "let private unwrap (Distance x) = x", "unwrap"]
+  ]) {
+    const match = new RegExp(rule.match, "u").exec(source);
+    assert.equal(match[2].trim().split(/\s+/).at(-1), "private");
+    assert.equal(rule.captures[2].name, "keyword.control.fscript");
+    assert.equal(match[3], name);
+  }
+  const keywords = grammar.repository.keywords.patterns.find(p => p.match.includes("private"));
+  assert.deepEqual("private Age: int".match(new RegExp(keywords.match, "g")), ["private"]);
+  assert.equal(new RegExp(binding.match).exec("let privateValue = 1")[3], "privateValue");
+});

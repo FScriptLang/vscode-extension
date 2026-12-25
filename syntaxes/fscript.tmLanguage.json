@@ -65,7 +65,7 @@
       "patterns": [
         {
           "name": "keyword.control.fscript",
-          "match": "\\b(let|rec|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module)\\b"
+          "match": "\\b(let|rec|private|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module)\\b"
         },
         {
           "name": "keyword.control.fscript",
@@ -125,7 +125,7 @@
         },
         {
           "name": "meta.union.parameters.fscript",
-          "match": "\\b(?:(let|and)\\s+(?:(rec)\\s+)?([\\p{L}_][\\p{L}\\p{N}_']*)|(fun))((?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*\\s+\\(\\s*(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+([\\p{Ll}_][\\p{L}\\p{N}_']*)\\s*\\)(?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*)(?=\\s*(?:=|->|:|$))",
+          "match": "\\b(?:(let|and)\\s+((?:rec\\s+)?(?:private\\s+)?)([\\p{L}_][\\p{L}\\p{N}_']*)|(fun))((?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*\\s+\\(\\s*(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+([\\p{Ll}_][\\p{L}\\p{N}_']*)\\s*\\)(?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*)(?=\\s*(?:=|->|:|$))",
           "captures": {
             "1": { "name": "keyword.control.fscript" },
             "2": { "name": "keyword.control.fscript" },
@@ -149,7 +149,7 @@
         },
         {
           "name": "meta.let.binding.fscript",
-          "match": "\\b(let)\\s+(rec\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(let)\\s+((?:rec\\s+)?(?:private\\s+)?)([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "keyword.control.fscript" },
             "2": { "name": "keyword.control.fscript" },
@@ -158,7 +158,7 @@
         },
         {
           "name": "meta.type.declaration.fscript",
-          "match": "\\b(type)\\s+(rec\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(type)\\s+((?:rec\\s+)?(?:private\\s+)?)([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "keyword.control.fscript" },
             "2": { "name": "keyword.control.fscript" },
