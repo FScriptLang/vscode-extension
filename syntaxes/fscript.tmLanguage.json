@@ -124,6 +124,18 @@
           "match": "(?<=\\[<)export\\b"
         },
         {
+          "name": "meta.extension.receiver.fscript",
+          "match": "\\b(let|and)\\s+((?:rec\\s+)?(?:private\\s+)?)([\\p{L}_][\\p{L}\\p{N}_']*)(?:<[^>]+>)?\\s+\\(\\s*(this)\\s+(?:(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+)?([\\p{L}_][\\p{L}\\p{N}_']*)(?=\\s*[:)])",
+          "captures": {
+            "1": { "name": "keyword.control.fscript" },
+            "2": { "name": "keyword.control.fscript" },
+            "3": { "name": "entity.name.function.fscript" },
+            "4": { "name": "keyword.control.fscript" },
+            "5": { "name": "entity.name.type.variant.fscript" },
+            "6": { "name": "variable.parameter.fscript" }
+          }
+        },
+        {
           "name": "meta.union.parameters.fscript",
           "match": "\\b(?:(let|and)\\s+((?:rec\\s+)?(?:private\\s+)?)([\\p{L}_][\\p{L}\\p{N}_']*)|(fun))((?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*\\s+\\(\\s*(\\p{Lu}[\\p{L}\\p{N}_']*)\\s+([\\p{Ll}_][\\p{L}\\p{N}_']*)\\s*\\)(?:\\s+(?:[\\p{L}_][\\p{L}\\p{N}_']*|\\([^()]*\\)))*)(?=\\s*(?:=|->|:|$))",
           "captures": {

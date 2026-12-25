@@ -4,6 +4,7 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Highlight `this` and receiver parameters in extension functions.
 - Highlight `private` on bindings, types and record fields while preserving declaration and parameter colors.
 - Highlight the constructor and payload name in single-case union parameters.
 - Highlight hexadecimal and grouped integer literals, including inside interpolated strings.

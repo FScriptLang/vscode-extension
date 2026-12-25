@@ -133,3 +133,15 @@ test("private modifiers preserve binding, type and union payload scopes", () => 
   assert.deepEqual("private Age: int".match(new RegExp(keywords.match, "g")), ["private"]);
   assert.equal(new RegExp(binding.match).exec("let privateValue = 1")[3], "privateValue");
 });
+
+test("this is contextual in extension receivers", () => {
+  const pattern = declarations.find(p => p.name === "meta.extension.receiver.fscript");
+  const receiver = new RegExp(pattern.match, "u");
+  assert.deepEqual(receiver.exec("let private scale (this Distance x) k = x * k").slice(3),
+    ["scale", "this", "Distance", "x"]);
+  assert.deepEqual(receiver.exec("let read (this item: Item) = item.value").slice(3),
+    ["read", "this", undefined, "item"]);
+  assert.equal(pattern.captures["4"].name, "keyword.control.fscript");
+  for (const text of ["let this = 1", "let f (this: int) = this", "fun (this x: int) -> x"])
+    assert.equal(receiver.test(text), false);
+});
