@@ -61,7 +61,7 @@ test('first installation verifies the distribution and reuses the cache offline'
 
 test('releases are filtered and sorted without an upper bound on compatible upgrades', async t => {
   const h = await harness(t, {releases: [release('0.95.5'), {...release('0.97.0'), prerelease: true},
-    release('0.96.0'), {...release('0.99.0'), draft: true}, {tag_name:'v1.0.0', assets: []}, release('0.95.4')]});
+    release('0.96.0'), {...release('0.97.1'), draft: true}, {tag_name:'v1.0.0', assets: []}, release('0.95.4')]});
   const current = await h.manager.install('0.95.4');
   assert.deepEqual(await h.manager.checkForUpdates(current), {serverUpdate:'0.96.0'});
   assert.equal((await h.manager.resolve()).version, '0.95.4', 'cached startup never silently downloads an update');
