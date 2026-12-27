@@ -3,7 +3,7 @@ const path = require('path');
 const os = require('os');
 const cp = require('child_process');
 const vscode = require('vscode');
-const { selectConfiguration } = require('./config-selection');
+const { selectConfiguration, manifestCompletions } = require('./config-selection');
 const { scriptLaunch } = require('./script-launch');
 const { debugLaunch } = require('./debug-launch');
 const { cliCommand } = require('./cli-command');
@@ -871,6 +871,18 @@ async function activate(context) {
   registerTestExplorer(vscode, context, (uri, folder) => cliCommand(getConfig(uri).cliPath, folder.uri.fsPath, uri.fsPath));
   extensionContext = context;
   ensureUi(context);
+  context.subscriptions.push(vscode.languages.registerCompletionItemProvider(
+    { scheme: 'file', pattern: '**/fscript.toml' },
+    { provideCompletionItems(document, position) {
+      return manifestCompletions(document.getText(), position.line).map(item => {
+        const completion = new vscode.CompletionItem(item.label, vscode.CompletionItemKind.Property);
+        completion.insertText = item.insertText;
+        completion.detail = item.detail;
+        completion.range = new vscode.Range(position.line, document.lineAt(position.line).firstNonWhitespaceCharacterIndex, position.line, document.lineAt(position.line).text.length);
+        return completion;
+      });
+    } }
+  ));
   registerEnvironmentUi(context);
   registerStdlibContentProvider(context);
   showOutputCommandSubscription = vscode.commands.registerCommand('fscript.showLanguageServerOutput', () => {

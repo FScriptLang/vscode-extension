@@ -61,7 +61,7 @@ Settings to customize it:
 | `fscript.lsp.enabled` | Enable editor language services (default: `true`). |
 | `fscript.server.logLevel` | Server logging level (default: `info`). |
 
-For projects with external functions or NuGet providers, add a `fscript.toml`.
+For projects with external functions or NuGet providers, add a `fscript.toml`. Use Ctrl+Space on a new line in `[runtime]`, `[[runtime.packages]]` or `[compile]` to suggest unused settings. The suggestions come from the bundled schema and require no provider loading.
 The extension automatically finds the nearest containing manifest within the
 workspace folder. Use **FScript: Select Configuration** to choose one explicitly
 or select **No configuration**. Run and debug use the selected environment;

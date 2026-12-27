@@ -145,3 +145,15 @@ test("this is contextual in extension receivers", () => {
   for (const text of ["let this = 1", "let f (this: int) = this", "fun (this x: int) -> x"])
     assert.equal(receiver.test(text), false);
 });
+
+test('manifest completions suggest unused settings from the current section', () => {
+  const {manifestCompletions} = require('../config-selection');
+  const entries = manifestCompletions('[runtime]\npermissions = []\nex\n[compile]\naot = true', 2);
+  assert.ok(entries.some(item => item.insertText === 'extern-assemblies = ["Provider.dll"]'));
+  assert.ok(entries.every(item => !['permissions','backend','extern-projects'].includes(item.label)));
+  assert.deepEqual(manifestCompletions('[[runtime.packages]]\nname="Example"\n', 2).map(item=>item.label), ['version']);
+  const build = manifestCompletions('[compile]\n\naot = true', 1);
+  assert.ok(build.some(item => item.insertText === 'backend = "dotnet"'));
+  assert.ok(!build.some(item => item.label === 'aot'));
+  assert.deepEqual(manifestCompletions('[runtime]\n# comment', 1), []);
+});

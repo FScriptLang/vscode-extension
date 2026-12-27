@@ -8,7 +8,7 @@ const packageFile = process.argv[2];
 assert.ok(packageFile, 'Supply the VSIX path');
 const listing = execFileSync('unzip', ['-Z1', packageFile], {encoding: 'utf8'}).split('\n');
 for (const entry of ['extension/dist/extension.js', 'extension/syntaxes/fscript.tmLanguage.json',
-  'extension/language-server.json']) {
+  'extension/schemas/fscript.schema.json', 'extension/language-server.json']) {
   assert.ok(listing.includes(entry), `VSIX is missing ${entry}`);
 }
 assert.ok(!listing.some(file => /extension\/server\/|\.dll$/.test(file)), 'VSIX must acquire servers instead of bundling binaries');

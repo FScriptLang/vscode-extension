@@ -88,7 +88,7 @@ function loadExtension({ initialize = async () => {}, enabled = true, folders, c
         return disposable();
       }
     },
-    languages: { onDidChangeDiagnostics: disposable },
+    languages: { registerCompletionItemProvider: disposable, onDidChangeDiagnostics: disposable },
     commands: {
       registerCommand: (name, callback) => { commands.set(name, callback); return disposable(); },
       executeCommand: async () => ({ dotnetPath: 'dotnet' })

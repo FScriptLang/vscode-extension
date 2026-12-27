@@ -27,6 +27,7 @@
     "lsp"
   ],
   "activationEvents": [
+    "workspaceContains:**/fscript.toml",
     "onLanguage:fscript",
     "workspaceContains:**/*_test.fss",
     "onDebugResolve:fscript"
