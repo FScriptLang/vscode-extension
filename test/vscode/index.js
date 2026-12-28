@@ -84,6 +84,30 @@ exports.run = async function run() {
   await until(hoverHasInt, 'nearby FFI manifest supplies field hover while a sibling script is active');
   await until(()=>vscode.languages.getDiagnostics(plainUri).some(d=>d.message.includes('Unbound variable')), 'sibling environment remains independent');
   assert.equal(vscode.languages.getDiagnostics(typedUri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length,0);
+  if (process.env.FSCRIPT_NEXT_INTEROP === '1') {
+    const uri = vscode.Uri.file(path.join(ffiDirectory, 'interop.fss'));
+    const source = [
+      'import dotnet::System.IO as IO',
+      'let read text (fallback: string = "empty") =',
+      '    use reader = IO.StringReader text',
+      '    match reader.ReadLine() with',
+      '    | Some line -> line',
+      '    | None -> fallback',
+      'let result = read "Ada" (fallback => "unknown")',
+      'result',
+    ];
+    fs.writeFileSync(uri.fsPath, source.join('\n'));
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), {preview:false});
+    const label = new vscode.Position(6, source[6].indexOf('fallback') + 1);
+    await until(async () => {
+      const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, label);
+      return defs?.some(d => d.range.start.line === 1);
+    }, 'named argument resolves to its parameter');
+    const edits = await vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, label, 'missing');
+    assert.deepEqual(edits.get(uri).map(edit => edit.range.start.line).sort(), [1,5,6]);
+    assert.deepEqual(vscode.languages.getDiagnostics(uri).filter(d => d.severity === vscode.DiagnosticSeverity.Error).map(d => d.message), []);
+    console.log('Real VS Code .NET reader and named parameter navigation passed.');
+  }
   const edit = new vscode.WorkspaceEdit();
   edit.replace(typedUri, new vscode.Range(typedDocument.positionAt(0),typedDocument.positionAt(typedDocument.getText().length)), 'let node = Ext.node "wrong"\n');
   await vscode.workspace.applyEdit(edit);

@@ -170,3 +170,10 @@ test('CLR imports highlight both schemes without treating list cons as an import
   const entries = manifestCompletions('[[runtime.packages]]\n', 1);
   assert.ok(entries.some(item => item.insertText === 'mode = "library"'));
 });
+
+test('bitwise operators stay whole alongside logical operators and named arguments', () => {
+  const pattern = grammar.repository.operators.patterns[0];
+  const operators = new RegExp(pattern.match, 'gu');
+  assert.deepEqual('a ||| b &&& ~c ^^^ d'.match(operators), ['|||', '&&&', '~', '^^^']);
+  assert.deepEqual('a || b && c |> run (flag => true)'.match(operators), ['||', '&&', '|>', '=>']);
+});

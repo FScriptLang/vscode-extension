@@ -4,6 +4,7 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Highlight bitwise operators on integers and flag enums as complete tokens.
 - Launch automatic REPL sessions with the selected CLI and manifest and preserve top-level .NET and NuGet imports.
 - Highlight `dotnet::` and `nuget::` imports and suggest `mode = "library"` in package settings.
 - Suggest unused runtime, package and compiler settings in `fscript.toml`.

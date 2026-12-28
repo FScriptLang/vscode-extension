@@ -31,6 +31,8 @@ fixtures before the real editor smoke test:
 FSCRIPT_SOURCE=/absolute/path/to/FScript FSCRIPT_LSP_SOURCE=/absolute/path/to/LanguageServer npm run test:vscode
 ```
 
+Set `FSCRIPT_NEXT_INTEROP=1` with a Next CLI and server built against matching
+language packages to also test scoped .NET readers and named argument navigation.
 Set `VSCODE_EXECUTABLE` if necessary; Linux needs a display or Xvfb. Add
 `FSCRIPT_MANAGED_SERVER_VERSION=X.Y.Z` to exercise real release acquisition in
 the isolated editor host instead of a custom local server.
