@@ -183,7 +183,7 @@
           "type": "string",
           "default": "auto",
           "order": 6,
-          "description": "Shell command used to launch the FScript REPL terminal. Use 'auto' to prefer local workspace CLI via dotnet run, then fallback to 'fscript'."
+          "description": "Shell command used to launch the FScript REPL terminal. Use 'auto' for the selected manifest and CLI. Without a CLI override, auto prefers a local workspace CLI via dotnet run, then fscript on PATH."
         },
         "fscript.config": {
           "type": "string",
@@ -195,7 +195,7 @@
           "type": "string",
           "default": "",
           "scope": "resource",
-          "description": "Optional FScript CLI executable or fscript.dll used for Run Current Script and debugging. Empty uses fscript on PATH. Relative file paths resolve from the owning workspace folder, or script directory for standalone files. DLLs run through dotnet on PATH; shell commands and arguments are not accepted."
+          "description": "Optional FScript CLI executable or fscript.dll used for Run Current Script, debugging and automatic REPL sessions. Empty uses fscript on PATH, with a local project preferred for the automatic REPL. Relative file paths resolve from the owning workspace folder, or script directory for standalone files. DLLs run through dotnet on PATH; shell commands and arguments are not accepted."
         },
         "fscript.server.version": {
           "type": "string",

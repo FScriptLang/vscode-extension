@@ -31,7 +31,7 @@ let diagnosticsSubscription;
 let textChangeSubscription;
 let textOpenSubscription;
 let stdlibContentProviderSubscription;
-let replTerminal;
+const replTerminals = new Map();
 const pendingAnalysis = new Map();
 const REPL_TERMINAL_NAME = 'FScript REPL';
 
@@ -156,53 +156,41 @@ function getActiveFscriptEditor() {
   return editor;
 }
 
-function getTerminalWorkingDirectory() {
-  const editor = vscode.window.activeTextEditor;
-  const activeDocDir = editor?.document?.uri?.scheme === 'file'
-    ? path.dirname(editor.document.uri.fsPath)
-    : undefined;
-  return activeDocDir || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+async function resolveReplLaunchCommand(uri) {
+  const config = getConfig(uri);
+  if (config.replCommand !== 'auto') return { custom: config.replCommand };
+
+  const folder = uri ? vscode.workspace.getWorkspaceFolder(uri) : vscode.workspace.workspaceFolders?.[0];
+  const entry = { folder };
+  if (folder) await refreshSelection(entry, uri);
+  const root = folder?.uri.fsPath;
+  const project = root && path.join(root, 'src', 'FScript', 'FScript.fsproj');
+  const cli = !config.cliPath && project && fs.existsSync(project)
+    ? { command: 'dotnet', args: ['run', '--project', project, '--'] }
+    : cliCommand(config.cliPath, root, uri?.fsPath);
+  const manifest = entry.selection?.path;
+  return { shellPath: cli.command, shellArgs: [...cli.args, ...(manifest ? ['--config', manifest] : ['--no-config'])] };
 }
 
-function resolveWorkspaceRoot() {
-  return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-}
-
-function resolveReplLaunchCommand() {
-  const config = getConfig();
-  if (config.replCommand !== 'auto') {
-    return config.replCommand;
-  }
-
-  const workspaceRoot = resolveWorkspaceRoot();
-  if (workspaceRoot) {
-    const localCliProject = path.join(workspaceRoot, 'src', 'FScript', 'FScript.fsproj');
-    if (fs.existsSync(localCliProject)) {
-      return `dotnet run --project "${localCliProject}" -- --no-config`;
-    }
-  }
-
-  return 'fscript --no-config';
-}
-
-function ensureReplTerminal() {
+async function ensureReplTerminal() {
   if (vscode.workspace.isTrusted === false) {
     vscode.window.showErrorMessage('FScript: trust this workspace before running scripts.');
     return null;
   }
-  if (replTerminal && !replTerminal.exitStatus) {
-    replTerminal.show(true);
-    return replTerminal;
+  const active = vscode.window.activeTextEditor?.document.uri;
+  const uri = active?.scheme === 'file' ? active : undefined;
+  const cwd = uri ? path.dirname(uri.fsPath) : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const launch = await resolveReplLaunchCommand(uri);
+  const key = JSON.stringify([cwd, launch]);
+  let terminal = replTerminals.get(key);
+  if (!terminal || terminal.exitStatus) {
+    const options = { name: REPL_TERMINAL_NAME, cwd };
+    terminal = vscode.window.createTerminal(launch.custom ? options : { ...options, ...launch });
+    replTerminals.set(key, terminal);
+    if (launch.custom) terminal.sendText(launch.custom, true);
   }
-
-  const replLaunchCommand = resolveReplLaunchCommand();
-  replTerminal = vscode.window.createTerminal({
-    name: REPL_TERMINAL_NAME,
-    cwd: getTerminalWorkingDirectory()
-  });
-  replTerminal.show(true);
-  replTerminal.sendText(replLaunchCommand, true);
-  return replTerminal;
+  terminal.show(true);
+  return terminal;
 }
 
 function sleep(ms) {
@@ -211,9 +199,12 @@ function sleep(ms) {
 
 function sendCodeToRepl(terminal, code) {
   const normalized = code.replace(/\r\n/g, '\n');
+  const block = normalized.includes('\n') && containsDirectImport(normalized) && getConfig().replCommand === 'auto';
+  if (block) terminal.sendText('#begin', true);
   for (const line of normalized.split('\n')) {
     terminal.sendText(line, true);
   }
+  if (block) terminal.sendText('#end', true);
   // Force execution for multiline/pending blocks in the REPL.
   terminal.sendText('', true);
   terminal.sendText('', true);
@@ -248,7 +239,13 @@ function dedentMultilineBlock(code) {
     .join('\n');
 }
 
+// Imports are top-level declarations. Keep them outside synthetic let bodies.
+function containsDirectImport(code) {
+  return /^\s*import\s+(?:dotnet|nuget)::/m.test(code);
+}
+
 function wrapCodeForAtomicReplExecution(code) {
+  if (containsDirectImport(code)) return dedentMultilineBlock(code);
   const normalized = dedentMultilineBlock(code).trimEnd();
   const runId = `__vscode_run_${Date.now()}`;
   const valueId = `__vscode_value_${Date.now()}`;
@@ -311,6 +308,7 @@ function isSingleTopLevelLetBindingSelection(code, expectedName) {
 }
 
 function wrapSelectionForPersistentBindings(code) {
+  if (containsDirectImport(code)) return dedentMultilineBlock(code);
   const normalized = dedentMultilineBlock(code).trimEnd();
   const bindings = getTopLevelLetBindings(normalized);
   if (bindings.length !== 1) {
@@ -929,9 +927,7 @@ async function activate(context) {
     await vscode.tasks.executeTask(task);
   }));
 
-  openReplCommandSubscription = vscode.commands.registerCommand('fscript.openRepl', () => {
-    ensureReplTerminal();
-  });
+  openReplCommandSubscription = vscode.commands.registerCommand('fscript.openRepl', async () => { await ensureReplTerminal(); });
   context.subscriptions.push(openReplCommandSubscription);
 
   sendSelectionToReplCommandSubscription = vscode.commands.registerCommand('fscript.sendSelectionToRepl', async () => {
@@ -950,7 +946,7 @@ async function activate(context) {
       ? wrapSelectionForPersistentBindings(selectedText)
       : selectedText;
 
-    const terminal = ensureReplTerminal();
+    const terminal = await ensureReplTerminal();
     if (!terminal) return;
     await sleep(150);
     sendCodeToRepl(terminal, payload);
@@ -971,7 +967,7 @@ async function activate(context) {
 
     const payload = wrapCodeForAtomicReplExecution(scriptText);
 
-    const terminal = ensureReplTerminal();
+    const terminal = await ensureReplTerminal();
     if (!terminal) return;
     await sleep(150);
     sendCodeToRepl(terminal, payload);
@@ -1082,10 +1078,8 @@ async function deactivate() {
     stdlibContentProviderSubscription.dispose();
     stdlibContentProviderSubscription = undefined;
   }
-  if (replTerminal) {
-    replTerminal.dispose();
-    replTerminal = undefined;
-  }
+  for (const terminal of replTerminals.values()) terminal.dispose();
+  replTerminals.clear();
   await stopClient();
 }
 

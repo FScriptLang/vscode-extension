@@ -54,7 +54,7 @@ Settings to customize it:
 | `fscript.inlayHints.enabled` | Show inferred type hints (default: `true`). |
 | `fscript.hoverHints.enabled` | Show hover hints (default: `true`). |
 | `fscript.cli.path` | CLI executable or `fscript.dll`; empty uses `fscript` on PATH. |
-| `fscript.repl.command` | REPL launch command; default `auto` detects a local CLI or uses PATH. |
+| `fscript.repl.command` | REPL launch command; default `auto` uses the selected CLI, a local project or PATH, in that order. |
 | `fscript.config` | Workspace-relative `fscript.toml` path; overrides the configuration picker. |
 | `fscript.server.path` | Optional custom language server; empty acquires a supported released server. |
 | `fscript.server.version` | Pin an exact supported server version; empty offers upgrades. |
@@ -70,8 +70,10 @@ by the extension. Semantic completion, hover and diagnostics require a server
 with direct import support. Grant `Native` only to trusted scripts and packages.
 The extension automatically finds the nearest containing manifest within the
 workspace folder. Use **FScript: Select Configuration** to choose one explicitly
-or select **No configuration**. Run and debug use the selected environment;
-REPL commands have their own launch configuration.
+or select **No configuration**. Run, debug and automatic REPL sessions use the selected environment.
+Open the REPL from the script to use its manifest. Each working directory,
+CLI and manifest combination has its own terminal. Close it to reload changes
+to a manifest. Custom REPL commands supply their own arguments.
 
 See the [settings and commands reference](https://fscript.magnusopera.io/manual/reference/editor)
 and [environment configuration guide](https://fscript.magnusopera.io/manual/reference/environment-configuration)
