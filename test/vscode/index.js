@@ -94,10 +94,10 @@ exports.run = async function run() {
       '    | Some line -> line',
       '    | None -> fallback',
       'let result = read "Ada" (fallback: "unknown")',
-      'let other = read (text: "test"',
-      '                  fallback: "none")',
-      'let path = IO.Path.Combine (path2: "file"',
-      '                            path1: "dir")',
+      'let other = read (text: "test")',
+      '                 (fallback: "none")',
+      'let path = IO.Path.Combine (path2: "file")',
+      '                           (path1: "dir")',
       '(result, other, path)',
     ];
     fs.writeFileSync(uri.fsPath, source.join('\n'));

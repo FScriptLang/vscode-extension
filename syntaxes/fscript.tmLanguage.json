@@ -235,6 +235,10 @@
     "variables": {
       "patterns": [
         {
+          "match": "\\(\\s*([A-Za-z_][A-Za-z0-9_']*)(?=\\s*:(?!:))",
+          "captures": { "1": { "name": "variable.parameter.fscript" } }
+        },
+        {
           "name": "variable.other.fscript",
           "match": "\\b[a-z_][A-Za-z0-9_]*\\b"
         }

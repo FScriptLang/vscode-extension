@@ -175,6 +175,14 @@ test('bitwise operators stay whole alongside logical operators and named argumen
   const pattern = grammar.repository.operators.patterns[0];
   const operators = new RegExp(pattern.match, 'gu');
   assert.deepEqual('a ||| b &&& ~c ^^^ d'.match(operators), ['|||', '&&&', '~', '^^^']);
-  assert.deepEqual('scale 3 4 (factor: 5\n           offset: 10)'.match(operators), [':', ':']);
+  assert.deepEqual('scale 3 4 (factor: 5)\n          (offset: 10)'.match(operators), [':', ':']);
   assert.deepEqual('a || b && c |> run (flag: true)'.match(operators), ['||', '&&', '|>', ':']);
+});
+
+test('TextMate highlights each parenthesized label and leaves list cons alone', () => {
+  const pattern = grammar.repository.variables.patterns.find(p => p.captures?.[1]?.name === 'variable.parameter.fscript');
+  const labels = source => Array.from(source.matchAll(new RegExp(pattern.match, 'gu')), m => m[1]);
+  assert.deepEqual(labels('scale 3 4 (factor: 5) (offset: 10)'), ['factor', 'offset']);
+  assert.deepEqual(labels('greet\n    (prefix: "Bonjour")\n    (name: "Ada")'), ['prefix', 'name']);
+  assert.deepEqual(labels('f (head :: tail) (x, y)'), []);
 });
