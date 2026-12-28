@@ -175,5 +175,6 @@ test('bitwise operators stay whole alongside logical operators and named argumen
   const pattern = grammar.repository.operators.patterns[0];
   const operators = new RegExp(pattern.match, 'gu');
   assert.deepEqual('a ||| b &&& ~c ^^^ d'.match(operators), ['|||', '&&&', '~', '^^^']);
-  assert.deepEqual('a || b && c |> run (flag => true)'.match(operators), ['||', '&&', '|>', '=>']);
+  assert.deepEqual('scale 3 4 (factor: 5\n           offset: 10)'.match(operators), [':', ':']);
+  assert.deepEqual('a || b && c |> run (flag: true)'.match(operators), ['||', '&&', '|>', ':']);
 });

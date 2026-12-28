@@ -93,8 +93,12 @@ exports.run = async function run() {
       '    match reader.ReadLine() with',
       '    | Some line -> line',
       '    | None -> fallback',
-      'let result = read "Ada" (fallback => "unknown")',
-      'result',
+      'let result = read "Ada" (fallback: "unknown")',
+      'let other = read (text: "test"',
+      '                  fallback: "none")',
+      'let path = IO.Path.Combine (path2: "file"',
+      '                            path1: "dir")',
+      '(result, other, path)',
     ];
     fs.writeFileSync(uri.fsPath, source.join('\n'));
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), {preview:false});
@@ -104,7 +108,13 @@ exports.run = async function run() {
       return defs?.some(d => d.range.start.line === 1);
     }, 'named argument resolves to its parameter');
     const edits = await vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, label, 'missing');
-    assert.deepEqual(edits.get(uri).map(edit => edit.range.start.line).sort(), [1,5,6]);
+    assert.deepEqual(edits.get(uri).map(edit => edit.range.start.line).sort(), [1,5,6,8]);
+    const continuation = new vscode.Position(10, source[10].indexOf('path1'));
+    const completions = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, continuation);
+    assert.ok(completions.items.some(item => item.insertText === 'path1: '));
+    assert.ok(!completions.items.some(item => item.insertText === 'path2: '));
+    const signature = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', uri, new vscode.Position(10, source[10].length - 1));
+    assert.ok(signature.signatures.some(item => item.label.includes('Combine')));
     assert.deepEqual(vscode.languages.getDiagnostics(uri).filter(d => d.severity === vscode.DiagnosticSeverity.Error).map(d => d.message), []);
     console.log('Real VS Code .NET reader and named parameter navigation passed.');
   }
