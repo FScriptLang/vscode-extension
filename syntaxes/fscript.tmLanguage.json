@@ -6,6 +6,7 @@
     { "include": "#comments" },
     { "include": "#strings" },
     { "include": "#numbers" },
+    { "include": "#imports" },
     { "include": "#declarations" },
     { "include": "#keywords" },
     { "include": "#types" },
@@ -15,6 +16,22 @@
     { "include": "#variables" }
   ],
   "repository": {
+    "imports": {
+      "patterns": [
+        {
+          "name": "meta.import.clr.fscript",
+          "match": "^\\s*(import)\\s+(dotnet|nuget)\\s*(::)\\s*([\\w.]+)(?:\\s+(as)\\s+([\\w]+))?",
+          "captures": {
+            "1": { "name": "keyword.control.fscript" },
+            "2": { "name": "keyword.control.import.fscript" },
+            "3": { "name": "keyword.operator.fscript" },
+            "4": { "name": "entity.name.namespace.fscript" },
+            "5": { "name": "keyword.control.fscript" },
+            "6": { "name": "entity.name.namespace.fscript" }
+          }
+        }
+      ]
+    },
     "comments": {
       "patterns": [
         {
@@ -65,7 +82,7 @@
       "patterns": [
         {
           "name": "keyword.control.fscript",
-          "match": "\\b(let|rec|private|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module)\\b"
+          "match": "\\b(let|rec|private|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module|import|as|use)\\b"
         },
         {
           "name": "keyword.control.fscript",
@@ -203,7 +220,7 @@
       "patterns": [
         {
           "name": "keyword.operator.fscript",
-          "match": "\\|>|::|->|<-|=|<>|<=|>=|<|>|\\+|-|\\*|/|%|&&|\\|\\||\\^|@|\\.\\."
+          "match": "\\|>|::|->|<-|=>|=|<>|<=|>=|<|>|\\+|-|\\*|/|%|&&|\\|\\||\\^|@|\\.\\."
         }
       ]
     },

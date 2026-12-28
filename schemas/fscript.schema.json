@@ -9,7 +9,7 @@
       "additionalProperties": false,
       "properties": {
         "root": { "type": "string", "examples": ["."] },
-        "permissions": { "type": "array", "items": { "type": "string" }, "description": "Native allows trusted provider code." },
+        "permissions": { "type": "array", "items": { "type": "string" }, "description": "Native allows trusted providers and direct .NET imports." },
         "extern-assemblies": { "type": "array", "items": { "type": "string" }, "description": "Load prebuilt provider libraries relative to this manifest.", "examples": [["Provider.dll"]] },
         "default-externs": { "type": "boolean", "default": true },
         "no-result": { "type": "boolean", "default": false },
@@ -21,7 +21,14 @@
             "additionalProperties": false,
             "properties": {
               "name": { "type": "string" },
-              "version": { "type": "string" }
+              "version": { "type": "string" },
+              "mode": {
+                "type": "string",
+                "enum": ["provider", "library"],
+                "default": "provider",
+                "examples": ["library"],
+                "description": "Use library for nuget:: namespace imports or provider for FScript.Extensibility registration."
+              }
             }
           }
         }

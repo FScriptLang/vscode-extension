@@ -151,9 +151,22 @@ test('manifest completions suggest unused settings from the current section', ()
   const entries = manifestCompletions('[runtime]\npermissions = []\nex\n[compile]\naot = true', 2);
   assert.ok(entries.some(item => item.insertText === 'extern-assemblies = ["Provider.dll"]'));
   assert.ok(entries.every(item => !['permissions','backend','extern-projects'].includes(item.label)));
-  assert.deepEqual(manifestCompletions('[[runtime.packages]]\nname="Example"\n', 2).map(item=>item.label), ['version']);
+  assert.deepEqual(manifestCompletions('[[runtime.packages]]\nname="Example"\n', 2).map(item=>item.label), ['version','mode']);
   const build = manifestCompletions('[compile]\n\naot = true', 1);
   assert.ok(build.some(item => item.insertText === 'backend = "dotnet"'));
   assert.ok(!build.some(item => item.label === 'aot'));
   assert.deepEqual(manifestCompletions('[runtime]\n# comment', 1), []);
+});
+
+test('CLR imports highlight both schemes without treating list cons as an import', () => {
+  const pattern = grammar.repository.imports.patterns[0];
+  const re = new RegExp(pattern.match, 'u');
+  assert.deepEqual(re.exec('import dotnet::System.IO as IO').slice(1), ['import','dotnet','::','System.IO','as','IO']);
+  assert.deepEqual(re.exec('import nuget::NodaTime as Time').slice(1), ['import','nuget','::','NodaTime','as','Time']);
+  for (const text of ['let values = dotnet :: xs', 'import "nuget.fss" as Lib', '// import nuget::Foo as X'])
+    assert.equal(re.test(text), false);
+  assert.equal(pattern.captures[6].name, 'entity.name.namespace.fscript');
+  const {manifestCompletions} = require('../config-selection');
+  const entries = manifestCompletions('[[runtime.packages]]\n', 1);
+  assert.ok(entries.some(item => item.insertText === 'mode = "library"'));
 });

@@ -61,7 +61,13 @@ Settings to customize it:
 | `fscript.lsp.enabled` | Enable editor language services (default: `true`). |
 | `fscript.server.logLevel` | Server logging level (default: `info`). |
 
-For projects with external functions or NuGet providers, add a `fscript.toml`. Use Ctrl+Space on a new line in `[runtime]`, `[[runtime.packages]]` or `[compile]` to suggest unused settings. The suggestions come from the bundled schema and require no provider loading.
+For projects with external functions, NuGet providers or direct library imports, add a `fscript.toml`. Use Ctrl+Space on a new line in `[runtime]`, `[[runtime.packages]]` or `[compile]` to suggest unused settings. The suggestions come from the bundled schema and require no provider loading.
+
+For a direct NuGet import, set `mode = "library"` on the package, then use
+`import nuget::NodaTime as Time` for a library such as NodaTime. Framework
+namespaces use `import dotnet::System.IO as IO`. These directives are highlighted
+by the extension. Semantic completion, hover and diagnostics require a server
+with direct import support. Grant `Native` only to trusted scripts and packages.
 The extension automatically finds the nearest containing manifest within the
 workspace folder. Use **FScript: Select Configuration** to choose one explicitly
 or select **No configuration**. Run and debug use the selected environment;
