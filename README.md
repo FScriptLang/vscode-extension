@@ -54,18 +54,26 @@ Settings to customize it:
 | `fscript.inlayHints.enabled` | Show inferred type hints (default: `true`). |
 | `fscript.hoverHints.enabled` | Show hover hints (default: `true`). |
 | `fscript.cli.path` | CLI executable or `fscript.dll`; empty uses `fscript` on PATH. |
-| `fscript.repl.command` | REPL launch command; default `auto` detects a local CLI or uses PATH. |
+| `fscript.repl.command` | REPL launch command; default `auto` uses the selected CLI, a local project or PATH, in that order. |
 | `fscript.config` | Workspace-relative `fscript.toml` path; overrides the configuration picker. |
 | `fscript.server.path` | Optional custom language server; empty acquires a supported released server. |
 | `fscript.server.version` | Pin an exact supported server version; empty offers upgrades. |
 | `fscript.lsp.enabled` | Enable editor language services (default: `true`). |
 | `fscript.server.logLevel` | Server logging level (default: `info`). |
 
-For projects with external functions or NuGet providers, add a `fscript.toml`. Use Ctrl+Space on a new line in `[runtime]`, `[[runtime.packages]]` or `[compile]` to suggest unused settings. The suggestions come from the bundled schema and require no provider loading.
+For projects with external functions, NuGet providers or direct library imports, add a `fscript.toml`. Use Ctrl+Space on a new line in `[runtime]`, `[[runtime.packages]]` or `[compile]` to suggest unused settings. The suggestions come from the bundled schema and require no provider loading.
+
+For a direct NuGet import, set `mode = "library"` on the package, then use
+`import nuget::NodaTime as Time` for a library such as NodaTime. Framework
+namespaces use `import dotnet::System.IO as IO`. These directives are highlighted
+by the extension. Semantic completion, hover and diagnostics require a server
+with direct import support. Grant `Native` only to trusted scripts and packages.
 The extension automatically finds the nearest containing manifest within the
 workspace folder. Use **FScript: Select Configuration** to choose one explicitly
-or select **No configuration**. Run and debug use the selected environment;
-REPL commands have their own launch configuration.
+or select **No configuration**. Run, debug and automatic REPL sessions use the selected environment.
+Open the REPL from the script to use its manifest. Each working directory,
+CLI and manifest combination has its own terminal. Close it to reload changes
+to a manifest. Custom REPL commands supply their own arguments.
 
 See the [settings and commands reference](https://fscript.magnusopera.io/manual/reference/editor)
 and [environment configuration guide](https://fscript.magnusopera.io/manual/reference/environment-configuration)

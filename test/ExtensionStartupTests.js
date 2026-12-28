@@ -434,11 +434,48 @@ test('run script is blocked in untrusted workspaces', async () => {
   harness.extension.deactivate();
 });
 
-test('automatic REPL launch preserves the default environment without CLI discovery', () => {
-  assert.equal(loadExtension().replLaunch(), 'fscript --no-config');
-  assert.ok(loadExtension({ folders: ['/work'] }).replLaunch().endsWith('-- --no-config'));
+test('automatic REPL passes manifest and managed CLI paths as arguments and isolates environments', async () => {
+  const program = '/work/nested/demo.fss';
+  const harness = loadExtension({ folders: ['/work', '/work/nested'], enabled: false,
+    settings: { '/work/nested': 'package files/fscript.toml' }, cliPaths: { [program]: 'bin/my cli.dll' } });
+  await harness.extension.activate(harness.context);
+  const terminals = [];
+  const window = harness.vscode.window;
+  window.createTerminal = options => {
+    const terminal = { options, lines: [], show() {}, dispose() {}, sendText(line) { this.lines.push(line); } };
+    terminals.push(terminal);
+    return terminal;
+  };
+  window.activeTextEditor = { document: { uri: harness.vscode.Uri.file(program), languageId: 'fscript',
+    getText: () => 'import nuget::NodaTime as Time\nlet day = Time.LocalDate 2026 12 25' } };
+  await harness.commands.get('fscript.openRepl')();
+  await harness.commands.get('fscript.sendSelectionToRepl')();
+  assert.equal(terminals.length, 1);
+  assert.equal(terminals[0].options.shellPath, 'dotnet');
+  assert.deepEqual([...terminals[0].options.shellArgs], ['/work/nested/bin/my cli.dll', '--config', '/work/nested/package files/fscript.toml']);
+  assert.deepEqual(terminals[0].lines, ['#begin', 'import nuget::NodaTime as Time', 'let day = Time.LocalDate 2026 12 25', '#end', '', '']);
+  window.activeTextEditor.document.uri = harness.vscode.Uri.file('/work/other.fss');
+  await harness.commands.get('fscript.openRepl')();
+  assert.equal(terminals.length, 2);
+  assert.equal(terminals[1].options.shellArgs.at(-1), '--no-config');
+  harness.extension.deactivate();
 });
 
+test('opening a REPL is blocked before manifest discovery in untrusted workspaces', async () => {
+  const harness = loadExtension({ trusted: false, folders: ['/work'], enabled: false });
+  await harness.extension.activate(harness.context);
+  const initial = harness.searches.length;
+  await harness.commands.get('fscript.openRepl')();
+  assert.equal(harness.searches.length, initial);
+  assert.ok(harness.errors.some(message => message.includes('trust this workspace')));
+  harness.extension.deactivate();
+});
+
+test('automatic REPL without a workspace disables implicit manifest discovery', async () => {
+  const launch = await loadExtension().replLaunch();
+  assert.equal(launch.shellPath, 'fscript');
+  assert.deepEqual([...launch.shellArgs], ['--no-config']);
+});
 
 test('F5 resolves nested folder configuration, saves sources and starts installed CLI adapter', async () => {
   const harness = loadExtension({ folders: ['/workspace', '/workspace/nested'], settings: { '/workspace/nested': 'config/fscript.toml' }, debugCli: true });
