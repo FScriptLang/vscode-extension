@@ -89,8 +89,10 @@ exports.run = async function run() {
     const source = [
       'import dotnet::System.IO as IO',
       'let read text (fallback: string = "empty") =',
-      '    use reader = IO.StringReader text',
-      '    match reader.ReadLine() with',
+      '    let reader = IO.StringReader text',
+      '    let use = reader.ReadLine()',
+      '    reader.Dispose()',
+      '    match use with',
       '    | Some line -> line',
       '    | None -> fallback',
       'let result = read "Ada" (fallback: "unknown")',
@@ -102,18 +104,18 @@ exports.run = async function run() {
     ];
     fs.writeFileSync(uri.fsPath, source.join('\n'));
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), {preview:false});
-    const label = new vscode.Position(6, source[6].indexOf('fallback') + 1);
+    const label = new vscode.Position(8, source[8].indexOf('fallback') + 1);
     await until(async () => {
       const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, label);
       return defs?.some(d => d.range.start.line === 1);
     }, 'named argument resolves to its parameter');
     const edits = await vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, label, 'missing');
-    assert.deepEqual(edits.get(uri).map(edit => edit.range.start.line).sort(), [1,5,6,8]);
-    const continuation = new vscode.Position(10, source[10].indexOf('path1'));
+    assert.deepEqual(edits.get(uri).map(edit => edit.range.start.line).sort((a,b) => a-b), [1,7,8,10]);
+    const continuation = new vscode.Position(12, source[12].indexOf('path1'));
     const completions = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, continuation);
     assert.ok(completions.items.some(item => item.insertText === 'path1: '));
     assert.ok(!completions.items.some(item => item.insertText === 'path2: '));
-    const signature = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', uri, new vscode.Position(10, source[10].length - 1));
+    const signature = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', uri, new vscode.Position(12, source[12].length - 1));
     assert.ok(signature.signatures.some(item => item.label.includes('Combine')));
     assert.deepEqual(vscode.languages.getDiagnostics(uri).filter(d => d.severity === vscode.DiagnosticSeverity.Error).map(d => d.message), []);
     console.log('Real VS Code .NET reader and named parameter navigation passed.');

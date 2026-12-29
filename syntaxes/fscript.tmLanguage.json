@@ -82,7 +82,7 @@
       "patterns": [
         {
           "name": "keyword.control.fscript",
-          "match": "\\b(let|rec|private|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module|import|as|use)\\b"
+          "match": "\\b(let|rec|private|and|if|then|elif|else|match|with|when|for|in|do|fun|raise|type|module|import|as)\\b"
         },
         {
           "name": "keyword.control.fscript",

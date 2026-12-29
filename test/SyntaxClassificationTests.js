@@ -17,6 +17,7 @@ test("TextMate highlights typeof and nameof as keywords", () => {
 
   assert.ok(grammar.patterns.some(pattern => pattern.include === "#keywords"));
   assert.deepEqual(source.match(keywords), ["let", "nameof", "let", "typeof"]);
+  assert.equal('let use = 42'.match(keywords).includes('use'), false);
   assert.equal("typeofValue nameof_value mytypeof typeof' nameof' énameof typeofé".match(keywords), null);
 });
 
