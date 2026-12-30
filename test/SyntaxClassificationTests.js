@@ -187,3 +187,12 @@ test('TextMate highlights each parenthesized label and leaves list cons alone', 
   assert.deepEqual(labels('greet\n    (prefix: "Bonjour")\n    (name: "Ada")'), ['prefix', 'name']);
   assert.deepEqual(labels('f (head :: tail) (x, y)'), []);
 });
+
+test("recursive type continuations are distinct from recursive function bindings", () => {
+  const rule = declarations.find(pattern => pattern.name === "meta.type.continuation.fscript");
+  const continuation = new RegExp(rule.match, "u");
+  assert.equal(continuation.exec("and Args = { Items: Expr list }")[2], "Args");
+  assert.equal(continuation.exec("and Branch<'a> = { Child: Tree<'a> }")[2], "Branch");
+  assert.equal(rule.captures[2].name, "entity.name.type.fscript");
+  assert.equal(continuation.test("and odd n = even (n - 1)"), false);
+});

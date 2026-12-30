@@ -4,6 +4,7 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Highlight type names introduced by `and` in mutually recursive declarations.
 - Highlight `use` as an ordinary identifier.
 
 - Highlight each parameter name in calls such as `scale 3 4 (factor: 5) (offset: 10)`.

@@ -186,6 +186,14 @@
           }
         },
         {
+          "name": "meta.type.continuation.fscript",
+          "match": "^\\s*(and)\\s+([\\p{L}_][\\p{L}\\p{N}_']*)(?=\\s*(?:<[^>]+>\\s*)?=)",
+          "captures": {
+            "1": { "name": "keyword.control.fscript" },
+            "2": { "name": "entity.name.type.fscript" }
+          }
+        },
+        {
           "name": "meta.type.declaration.fscript",
           "match": "\\b(type)\\s+((?:rec\\s+)?(?:private\\s+)?)([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
