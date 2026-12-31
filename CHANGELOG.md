@@ -4,6 +4,7 @@ All notable changes to FScript are documented in this file.
 
 ## [Unreleased]
 
+- Install ZIP before testing extension packages in a clean VM.
 - Run Linux builds in disposable VirtualRunner VMs.
 - Highlight type names introduced by `and` in mutually recursive declarations.
 - Highlight `use` as an ordinary identifier.
