@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: virtualrunner-linux
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +48,7 @@ jobs:
   github-release:
     environment: release
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: virtualrunner-linux
     permissions:
       contents: write
     steps:
@@ -84,7 +84,7 @@ jobs:
       ${{ !cancelled() && needs.validate.result == 'success' &&
           (needs.github-release.result == 'success' ||
            (inputs.marketplace_only && needs.github-release.result == 'skipped')) }}
-    runs-on: ubuntu-latest
+    runs-on: virtualrunner-linux
     permissions:
       contents: read
       id-token: write
@@ -92,6 +92,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare disposable Linux VM
+        run: bash .github/scripts/setup-linux.sh build
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -107,12 +109,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: gh release download "$RELEASE_TAG" --pattern "fscript-${RELEASE_TAG#v}.vsix"
-      - run: npm run publish:marketplace
+      - env:
+          NODE_USE_ENV_PROXY: "1"
+        run: npm run publish:marketplace
 
   open-vsx:
     environment: release
     needs: github-release
-    runs-on: ubuntu-latest
+    runs-on: virtualrunner-linux
     steps:
       - uses: actions/checkout@v4
         with:

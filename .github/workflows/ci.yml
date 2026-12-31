@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: virtualrunner-linux
     steps:
       - uses: actions/checkout@v4
         with:
